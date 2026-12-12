@@ -1,40 +1,29 @@
 
 import java.util.Objects;
 
-/**
- * Клас книги.
- * Зберігає інформацію про книгу.
- */
 public class Book {
 
     private String title;
     private String author;
     private int year;
     private double price;
+    private BookCategory category;
 
     private static int objectCount = 0;
 
-    /**
-     * Створює нову книгу.
-     */
-    public Book(String title, String author, int year, double price) {
+    public Book(String title, String author, int year, double price, BookCategory category) {
         setTitle(title);
         setAuthor(author);
         setYear(year);
         setPrice(price);
+        setCategory(category);
         objectCount++;
     }
 
-    /**
-     * Конструктор копіювання.
-     */
     public Book(Book book) {
-        this(book.title, book.author, book.year, book.price);
+        this(book.title, book.author, book.year, book.price, book.category);
     }
 
-    /**
-     * Повертає кількість створених книг.
-     */
     public static int getObjectCount() {
         return objectCount;
     }
@@ -83,10 +72,22 @@ public class Book {
         this.price = price;
     }
 
+    public BookCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(BookCategory category) {
+        if (category == null) {
+            throw new IllegalArgumentException("Категорія не може бути порожньою.");
+        }
+        this.category = category;
+    }
+
     @Override
     public String toString() {
         return "Book{title='" + title + "', author='" + author +
-                "', year=" + year + ", price=" + price + "}";
+                "', year=" + year + ", price=" + price +
+                ", category=" + category + "}";
     }
 
     @Override
@@ -99,11 +100,12 @@ public class Book {
         return year == book.year &&
                 Double.compare(book.price, price) == 0 &&
                 Objects.equals(title, book.title) &&
-                Objects.equals(author, book.author);
+                Objects.equals(author, book.author) &&
+                category == book.category;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(title, author, year, price);
+        return Objects.hash(title, author, year, price, category);
     }
 }
