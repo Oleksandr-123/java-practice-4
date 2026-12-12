@@ -2,7 +2,7 @@
 import java.util.Objects;
 
 /**
- * Клас книги з основними характеристиками.
+ * Базовий клас книги.
  */
 public class Book {
 
@@ -11,8 +11,6 @@ public class Book {
     private int year;
     private double price;
     private BookCategory category;
-
-    private static int objectCount = 0;
 
     /**
      * Створює нову книгу.
@@ -23,7 +21,6 @@ public class Book {
         setYear(year);
         setPrice(price);
         setCategory(category);
-        objectCount++;
     }
 
     /**
@@ -33,17 +30,12 @@ public class Book {
         if (book == null) {
             throw new IllegalArgumentException("Книга для копіювання не може бути null.");
         }
+
         this.title = book.title;
         this.author = book.author;
         this.year = book.year;
         this.price = book.price;
         this.category = book.category;
-        objectCount++;
-    }
-
-    /** Повертає кількість створених книг. */
-    public static int getObjectCount() {
-        return objectCount;
     }
 
     /** Повертає назву книги. */
