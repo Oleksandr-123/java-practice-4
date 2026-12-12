@@ -1,6 +1,5 @@
-
 /**
- * Категорії книг.
+ * Перелік категорій книг.
  */
 public enum BookCategory {
     FICTION,

@@ -1,6 +1,9 @@
 
 import java.util.Objects;
 
+/**
+ * Клас книги з основними характеристиками.
+ */
 public class Book {
 
     private String title;
@@ -11,6 +14,9 @@ public class Book {
 
     private static int objectCount = 0;
 
+    /**
+     * Створює нову книгу.
+     */
     public Book(String title, String author, int year, double price, BookCategory category) {
         setTitle(title);
         setAuthor(author);
@@ -20,18 +26,32 @@ public class Book {
         objectCount++;
     }
 
+    /**
+     * Створює копію книги.
+     */
     public Book(Book book) {
-        this(book.title, book.author, book.year, book.price, book.category);
+        if (book == null) {
+            throw new IllegalArgumentException("Книга для копіювання не може бути null.");
+        }
+        this.title = book.title;
+        this.author = book.author;
+        this.year = book.year;
+        this.price = book.price;
+        this.category = book.category;
+        objectCount++;
     }
 
+    /** Повертає кількість створених книг. */
     public static int getObjectCount() {
         return objectCount;
     }
 
+    /** Повертає назву книги. */
     public String getTitle() {
         return title;
     }
 
+    /** Встановлює назву книги. */
     public void setTitle(String title) {
         if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("Назва книги не може бути порожньою.");
@@ -39,10 +59,12 @@ public class Book {
         this.title = title;
     }
 
+    /** Повертає автора книги. */
     public String getAuthor() {
         return author;
     }
 
+    /** Встановлює автора книги. */
     public void setAuthor(String author) {
         if (author == null || author.trim().isEmpty()) {
             throw new IllegalArgumentException("Автор не може бути порожнім.");
@@ -50,10 +72,12 @@ public class Book {
         this.author = author;
     }
 
+    /** Повертає рік видання. */
     public int getYear() {
         return year;
     }
 
+    /** Встановлює рік видання. */
     public void setYear(int year) {
         if (year <= 0 || year > 2026) {
             throw new IllegalArgumentException("Некоректний рік видання.");
@@ -61,10 +85,12 @@ public class Book {
         this.year = year;
     }
 
+    /** Повертає ціну книги. */
     public double getPrice() {
         return price;
     }
 
+    /** Встановлює ціну книги. */
     public void setPrice(double price) {
         if (!Double.isFinite(price) || price <= 0) {
             throw new IllegalArgumentException("Ціна повинна бути більшою за нуль.");
@@ -72,10 +98,12 @@ public class Book {
         this.price = price;
     }
 
+    /** Повертає категорію книги. */
     public BookCategory getCategory() {
         return category;
     }
 
+    /** Встановлює категорію книги. */
     public void setCategory(BookCategory category) {
         if (category == null) {
             throw new IllegalArgumentException("Категорія не може бути порожньою.");
@@ -83,6 +111,7 @@ public class Book {
         this.category = category;
     }
 
+    /** Повертає текстове представлення книги. */
     @Override
     public String toString() {
         return "Book{title='" + title + "', author='" + author +
@@ -90,6 +119,7 @@ public class Book {
                 ", category=" + category + "}";
     }
 
+    /** Порівнює книгу з іншим об'єктом. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -104,6 +134,7 @@ public class Book {
                 category == book.category;
     }
 
+    /** Повертає хеш-код книги. */
     @Override
     public int hashCode() {
         return Objects.hash(title, author, year, price, category);
