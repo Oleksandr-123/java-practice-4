@@ -1,4 +1,3 @@
-
 /**
  * Клас аудіокниги.
  */
@@ -24,6 +23,14 @@ public class AudioBook extends Book {
 
         this.durationMinutes = durationMinutes;
         this.narrator = narrator;
+    }
+
+    public int getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public String getNarrator() {
+        return narrator;
     }
 
     /** Повертає текстове представлення аудіокниги. */

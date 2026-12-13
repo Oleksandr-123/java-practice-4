@@ -1,4 +1,3 @@
-
 /**
  * Клас друкованої книги.
  */
@@ -24,6 +23,14 @@ public class PaperBook extends Book {
 
         this.pages = pages;
         this.coverType = coverType;
+    }
+
+    public int getPages() {
+        return pages;
+    }
+
+    public String getCoverType() {
+        return coverType;
     }
 
     /** Повертає текстове представлення друкованої книги. */

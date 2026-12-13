@@ -1,4 +1,3 @@
-
 /**
  * Клас навчальної книги.
  */
@@ -24,6 +23,14 @@ public class TextBook extends Book {
 
         this.subject = subject;
         this.gradeLevel = gradeLevel;
+    }
+
+    public String getSubject() {
+        return subject;
+    }
+
+    public int getGradeLevel() {
+        return gradeLevel;
     }
 
     /** Повертає текстове представлення навчальної книги. */

@@ -1,13 +1,25 @@
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Scanner;
 
 public class Main {
+
+    private static final String FILE_NAME = "input.txt";
 
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
         ArrayList<Book> books = new ArrayList<>();
+
+        loadBooks(books);
 
         while (true) {
             System.out.println("\n--- МЕНЮ ---");
@@ -29,6 +41,7 @@ public class Main {
                     }
                 }
             } else if (choice.equals("3")) {
+                saveBooks(books);
                 break;
             } else {
                 System.out.println("Некоректний пункт меню.");
@@ -37,6 +50,169 @@ public class Main {
 
         scanner.close();
         System.out.println("Програму завершено.");
+    }
+
+    private static void loadBooks(ArrayList<Book> books) {
+
+        Path path = Paths.get(FILE_NAME);
+
+        try {
+            if (!Files.exists(path)) {
+                Files.createFile(path);
+                System.out.println("Файл створено. Список книг порожній.");
+                return;
+            }
+
+            BufferedReader reader = Files.newBufferedReader(
+                    path, StandardCharsets.UTF_8);
+
+            String line;
+            int lineNumber = 0;
+
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                try {
+                    books.add(parseBook(line));
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Помилка у рядку " + lineNumber
+                            + ". Запис пропущено.");
+                }
+            }
+
+            reader.close();
+
+            System.out.println("Завантажено книг: " + books.size());
+
+        } catch (IOException e) {
+            System.out.println("Помилка читання файлу: " + e.getMessage());
+        }
+    }
+
+    private static Book parseBook(String line) {
+
+        String[] parts = line.split("\\|", -1);
+
+        if (parts.length != 6 && parts.length != 8) {
+            throw new IllegalArgumentException("Некоректний формат запису.");
+        }
+
+        String type = parts[0];
+        String title = decode(parts[1]);
+        String author = decode(parts[2]);
+        int year = Integer.parseInt(parts[3]);
+        double price = Double.parseDouble(parts[4]);
+        BookCategory category = BookCategory.valueOf(parts[5]);
+
+        if (type.equals("BOOK") && parts.length == 6) {
+            return new Book(title, author, year, price, category);
+        }
+
+        if (parts.length != 8) {
+            throw new IllegalArgumentException("Некоректна кількість полів.");
+        }
+
+        if (type.equals("EBOOK")) {
+            return new EBook(title, author, year, price, category,
+                    decode(parts[6]), Double.parseDouble(parts[7]));
+        }
+
+        if (type.equals("PAPERBOOK")) {
+            return new PaperBook(title, author, year, price, category,
+                    Integer.parseInt(parts[6]), decode(parts[7]));
+        }
+
+        if (type.equals("AUDIOBOOK")) {
+            return new AudioBook(title, author, year, price, category,
+                    Integer.parseInt(parts[6]), decode(parts[7]));
+        }
+
+        if (type.equals("TEXTBOOK")) {
+            return new TextBook(title, author, year, price, category,
+                    decode(parts[6]), Integer.parseInt(parts[7]));
+        }
+
+        throw new IllegalArgumentException("Невідомий тип книги.");
+    }
+
+    private static void saveBooks(ArrayList<Book> books) {
+
+        Path path = Paths.get(FILE_NAME);
+
+        try {
+            BufferedWriter writer = Files.newBufferedWriter(
+                    path, StandardCharsets.UTF_8);
+
+            for (Book book : books) {
+                writer.write(serializeBook(book));
+                writer.newLine();
+            }
+
+            writer.close();
+
+            System.out.println("Книги збережено у файл.");
+
+        } catch (IOException e) {
+            System.out.println("Помилка збереження файлу: " + e.getMessage());
+        }
+    }
+
+    private static String serializeBook(Book book) {
+
+        String common = encode(book.getTitle()) + "|"
+                + encode(book.getAuthor()) + "|"
+                + book.getYear() + "|"
+                + book.getPrice() + "|"
+                + book.getCategory();
+
+        if (book instanceof EBook) {
+            EBook ebook = (EBook) book;
+
+            return "EBOOK|" + common + "|"
+                    + encode(ebook.getFileFormat()) + "|"
+                    + ebook.getFileSizeMb();
+        }
+
+        if (book instanceof PaperBook) {
+            PaperBook paperBook = (PaperBook) book;
+
+            return "PAPERBOOK|" + common + "|"
+                    + paperBook.getPages() + "|"
+                    + encode(paperBook.getCoverType());
+        }
+
+        if (book instanceof AudioBook) {
+            AudioBook audioBook = (AudioBook) book;
+
+            return "AUDIOBOOK|" + common + "|"
+                    + audioBook.getDurationMinutes() + "|"
+                    + encode(audioBook.getNarrator());
+        }
+
+        if (book instanceof TextBook) {
+            TextBook textBook = (TextBook) book;
+
+            return "TEXTBOOK|" + common + "|"
+                    + encode(textBook.getSubject()) + "|"
+                    + textBook.getGradeLevel();
+        }
+
+        return "BOOK|" + common;
+    }
+
+    private static String encode(String value) {
+        return Base64.getEncoder().encodeToString(
+                value.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String decode(String value) {
+        return new String(
+                Base64.getDecoder().decode(value),
+                StandardCharsets.UTF_8);
     }
 
     private static void createBook(Scanner scanner, ArrayList<Book> books) {

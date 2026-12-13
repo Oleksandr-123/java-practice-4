@@ -1,4 +1,3 @@
-
 /**
  * Клас електронної книги.
  */
@@ -26,6 +25,14 @@ public class EBook extends Book {
         this.fileSizeMb = fileSizeMb;
     }
 
+    public String getFileFormat() {
+        return fileFormat;
+    }
+
+    public double getFileSizeMb() {
+        return fileSizeMb;
+    }
+
     /** Повертає текстове представлення електронної книги. */
     @Override
     public String toString() {
@@ -33,5 +40,4 @@ public class EBook extends Book {
                 ", fileFormat='" + fileFormat +
                 "', fileSizeMb=" + fileSizeMb + "}";
     }
-}
-    
+}   
