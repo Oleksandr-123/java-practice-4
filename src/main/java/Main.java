@@ -22,25 +22,22 @@ public class Main {
         loadBooks(books);
 
         while (true) {
-            System.out.println("\n--- МЕНЮ ---");
-            System.out.println("1. Створити новий об'єкт");
-            System.out.println("2. Показати всі об'єкти");
-            System.out.println("3. Вийти");
+            System.out.println("\n--- ГОЛОВНЕ МЕНЮ ---");
+            System.out.println("1. Пошук об'єкта");
+            System.out.println("2. Створити новий об'єкт");
+            System.out.println("3. Показати всі об'єкти");
+            System.out.println("4. Вийти");
             System.out.print("Ваш вибір: ");
 
             String choice = scanner.nextLine();
 
             if (choice.equals("1")) {
-                createBook(scanner, books);
+                searchMenu(scanner, books);
             } else if (choice.equals("2")) {
-                if (books.isEmpty()) {
-                    System.out.println("Список книг порожній.");
-                } else {
-                    for (Book book : books) {
-                        System.out.println(book);
-                    }
-                }
+                createBook(scanner, books);
             } else if (choice.equals("3")) {
+                showAllBooks(books);
+            } else if (choice.equals("4")) {
                 saveBooks(books);
                 break;
             } else {
@@ -50,6 +47,127 @@ public class Main {
 
         scanner.close();
         System.out.println("Програму завершено.");
+    }
+
+    private static void searchMenu(Scanner scanner, ArrayList<Book> books) {
+
+        while (true) {
+            System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
+            System.out.println("1. Пошук за назвою");
+            System.out.println("2. Пошук за автором");
+            System.out.println("3. Пошук за категорією");
+            System.out.println("4. Пошук за роком видання");
+            System.out.println("0. Повернутися до головного меню");
+            System.out.print("Ваш вибір: ");
+
+            String choice = scanner.nextLine();
+
+            if (choice.equals("1")) {
+                System.out.print("Введіть назву книги: ");
+                String title = scanner.nextLine();
+                showSearchResults(searchByTitle(books, title));
+
+            } else if (choice.equals("2")) {
+                System.out.print("Введіть автора: ");
+                String author = scanner.nextLine();
+                showSearchResults(searchByAuthor(books, author));
+
+            } else if (choice.equals("3")) {
+                BookCategory category = readCategory(scanner);
+                showSearchResults(searchByCategory(books, category));
+
+            } else if (choice.equals("4")) {
+                int year = readInt(scanner, "Введіть рік видання: ");
+                showSearchResults(searchByYear(books, year));
+
+            } else if (choice.equals("0")) {
+                return;
+            } else {
+                System.out.println("Некоректний пункт меню.");
+            }
+        }
+    }
+
+    private static ArrayList<Book> searchByTitle(
+            ArrayList<Book> books, String title) {
+
+        ArrayList<Book> results = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getTitle().equalsIgnoreCase(title)) {
+                results.add(book);
+            }
+        }
+
+        return results;
+    }
+
+    private static ArrayList<Book> searchByAuthor(
+            ArrayList<Book> books, String author) {
+
+        ArrayList<Book> results = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getAuthor().equalsIgnoreCase(author)) {
+                results.add(book);
+            }
+        }
+
+        return results;
+    }
+
+    private static ArrayList<Book> searchByCategory(
+            ArrayList<Book> books, BookCategory category) {
+
+        ArrayList<Book> results = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getCategory() == category) {
+                results.add(book);
+            }
+        }
+
+        return results;
+    }
+
+    private static ArrayList<Book> searchByYear(
+            ArrayList<Book> books, int year) {
+
+        ArrayList<Book> results = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getYear() == year) {
+                results.add(book);
+            }
+        }
+
+        return results;
+    }
+
+    private static void showSearchResults(ArrayList<Book> results) {
+
+        if (results.isEmpty()) {
+            System.out.println("Об'єктів за заданими критеріями не знайдено.");
+            return;
+        }
+
+        System.out.println("\nЗнайдені об'єкти:");
+
+        for (Book book : results) {
+            System.out.println(book);
+        }
+    }
+
+    private static void showAllBooks(ArrayList<Book> books) {
+
+        if (books.isEmpty()) {
+            System.out.println("Список книг порожній.");
+            return;
+        }
+
+        for (Book book : books) {
+            System.out.println(book);
+        }
     }
 
     private static void loadBooks(ArrayList<Book> books) {
