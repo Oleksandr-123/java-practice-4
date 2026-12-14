@@ -17,9 +17,9 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Book> books = new ArrayList<>();
+        Library library = new Library();
 
-        loadBooks(books);
+        loadBooks(library);
 
         while (true) {
             System.out.println("\n--- ГОЛОВНЕ МЕНЮ ---");
@@ -32,13 +32,13 @@ public class Main {
             String choice = scanner.nextLine();
 
             if (choice.equals("1")) {
-                searchMenu(scanner, books);
+                searchMenu(scanner, library);
             } else if (choice.equals("2")) {
-                createBook(scanner, books);
+                createBook(scanner, library);
             } else if (choice.equals("3")) {
-                showAllBooks(books);
+                showAllBooks(library);
             } else if (choice.equals("4")) {
-                saveBooks(books);
+                saveBooks(library);
                 break;
             } else {
                 System.out.println("Некоректний пункт меню.");
@@ -49,7 +49,7 @@ public class Main {
         System.out.println("Програму завершено.");
     }
 
-    private static void searchMenu(Scanner scanner, ArrayList<Book> books) {
+    private static void searchMenu(Scanner scanner, Library library) {
 
         while (true) {
             System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
@@ -65,20 +65,20 @@ public class Main {
             if (choice.equals("1")) {
                 System.out.print("Введіть назву книги: ");
                 String title = scanner.nextLine();
-                showSearchResults(searchByTitle(books, title));
+                showSearchResults(library.searchByTitle(title));
 
             } else if (choice.equals("2")) {
                 System.out.print("Введіть автора: ");
                 String author = scanner.nextLine();
-                showSearchResults(searchByAuthor(books, author));
+                showSearchResults(library.searchByAuthor(author));
 
             } else if (choice.equals("3")) {
                 BookCategory category = readCategory(scanner);
-                showSearchResults(searchByCategory(books, category));
+                showSearchResults(library.searchByCategory(category));
 
             } else if (choice.equals("4")) {
                 int year = readInt(scanner, "Введіть рік видання: ");
-                showSearchResults(searchByYear(books, year));
+                showSearchResults(library.searchByYear(year));
 
             } else if (choice.equals("0")) {
                 return;
@@ -88,63 +88,8 @@ public class Main {
         }
     }
 
-    private static ArrayList<Book> searchByTitle(
-            ArrayList<Book> books, String title) {
-
-        ArrayList<Book> results = new ArrayList<>();
-
-        for (Book book : books) {
-            if (book.getTitle().equalsIgnoreCase(title)) {
-                results.add(book);
-            }
-        }
-
-        return results;
-    }
-
-    private static ArrayList<Book> searchByAuthor(
-            ArrayList<Book> books, String author) {
-
-        ArrayList<Book> results = new ArrayList<>();
-
-        for (Book book : books) {
-            if (book.getAuthor().equalsIgnoreCase(author)) {
-                results.add(book);
-            }
-        }
-
-        return results;
-    }
-
-    private static ArrayList<Book> searchByCategory(
-            ArrayList<Book> books, BookCategory category) {
-
-        ArrayList<Book> results = new ArrayList<>();
-
-        for (Book book : books) {
-            if (book.getCategory() == category) {
-                results.add(book);
-            }
-        }
-
-        return results;
-    }
-
-    private static ArrayList<Book> searchByYear(
-            ArrayList<Book> books, int year) {
-
-        ArrayList<Book> results = new ArrayList<>();
-
-        for (Book book : books) {
-            if (book.getYear() == year) {
-                results.add(book);
-            }
-        }
-
-        return results;
-    }
-
-    private static void showSearchResults(ArrayList<Book> results) {
+    private static void showSearchResults(
+            ArrayList<Library.BookEntry> results) {
 
         if (results.isEmpty()) {
             System.out.println("Об'єктів за заданими критеріями не знайдено.");
@@ -153,24 +98,28 @@ public class Main {
 
         System.out.println("\nЗнайдені об'єкти:");
 
-        for (Book book : results) {
-            System.out.println(book);
+        for (Library.BookEntry entry : results) {
+            System.out.println(entry.getBook());
+            System.out.println("Кількість: " + entry.getQuantity());
         }
     }
 
-    private static void showAllBooks(ArrayList<Book> books) {
+    private static void showAllBooks(Library library) {
+
+        ArrayList<Library.BookEntry> books = library.getBooks();
 
         if (books.isEmpty()) {
             System.out.println("Список книг порожній.");
             return;
         }
 
-        for (Book book : books) {
-            System.out.println(book);
+        for (Library.BookEntry entry : books) {
+            System.out.println(entry.getBook());
+            System.out.println("Кількість: " + entry.getQuantity());
         }
     }
 
-    private static void loadBooks(ArrayList<Book> books) {
+    private static void loadBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
 
@@ -195,7 +144,16 @@ public class Main {
                 }
 
                 try {
-                    books.add(parseBook(line));
+                    String[] parts = line.split("\\|", -1);
+                    int quantity = 1;
+
+                    if (parts.length == 7 || parts.length == 9) {
+                        quantity = Integer.parseInt(parts[parts.length - 1]);
+                    }
+
+                    Book book = parseBook(line);
+                    library.addNewBook(book, quantity);
+
                 } catch (IllegalArgumentException e) {
                     System.out.println("Помилка у рядку " + lineNumber
                             + ". Запис пропущено.");
@@ -204,7 +162,8 @@ public class Main {
 
             reader.close();
 
-            System.out.println("Завантажено книг: " + books.size());
+            System.out.println("Завантажено записів: "
+                    + library.getBooks().size());
 
         } catch (IOException e) {
             System.out.println("Помилка читання файлу: " + e.getMessage());
@@ -215,7 +174,15 @@ public class Main {
 
         String[] parts = line.split("\\|", -1);
 
-        if (parts.length != 6 && parts.length != 8) {
+        boolean hasQuantity = parts.length == 7 || parts.length == 9;
+
+        int dataLength = parts.length;
+
+        if (hasQuantity) {
+            dataLength--;
+        }
+
+        if (dataLength != 6 && dataLength != 8) {
             throw new IllegalArgumentException("Некоректний формат запису.");
         }
 
@@ -226,11 +193,11 @@ public class Main {
         double price = Double.parseDouble(parts[4]);
         BookCategory category = BookCategory.valueOf(parts[5]);
 
-        if (type.equals("BOOK") && parts.length == 6) {
+        if (type.equals("BOOK") && dataLength == 6) {
             return new Book(title, author, year, price, category);
         }
 
-        if (parts.length != 8) {
+        if (dataLength != 8) {
             throw new IllegalArgumentException("Некоректна кількість полів.");
         }
 
@@ -257,7 +224,7 @@ public class Main {
         throw new IllegalArgumentException("Невідомий тип книги.");
     }
 
-    private static void saveBooks(ArrayList<Book> books) {
+    private static void saveBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
 
@@ -265,8 +232,9 @@ public class Main {
             BufferedWriter writer = Files.newBufferedWriter(
                     path, StandardCharsets.UTF_8);
 
-            for (Book book : books) {
-                writer.write(serializeBook(book));
+            for (Library.BookEntry entry : library.getBooks()) {
+                writer.write(serializeBook(
+                        entry.getBook(), entry.getQuantity()));
                 writer.newLine();
             }
 
@@ -279,7 +247,7 @@ public class Main {
         }
     }
 
-    private static String serializeBook(Book book) {
+    private static String serializeBook(Book book, int quantity) {
 
         String common = encode(book.getTitle()) + "|"
                 + encode(book.getAuthor()) + "|"
@@ -292,7 +260,7 @@ public class Main {
 
             return "EBOOK|" + common + "|"
                     + encode(ebook.getFileFormat()) + "|"
-                    + ebook.getFileSizeMb();
+                    + ebook.getFileSizeMb() + "|" + quantity;
         }
 
         if (book instanceof PaperBook) {
@@ -300,7 +268,7 @@ public class Main {
 
             return "PAPERBOOK|" + common + "|"
                     + paperBook.getPages() + "|"
-                    + encode(paperBook.getCoverType());
+                    + encode(paperBook.getCoverType()) + "|" + quantity;
         }
 
         if (book instanceof AudioBook) {
@@ -308,7 +276,7 @@ public class Main {
 
             return "AUDIOBOOK|" + common + "|"
                     + audioBook.getDurationMinutes() + "|"
-                    + encode(audioBook.getNarrator());
+                    + encode(audioBook.getNarrator()) + "|" + quantity;
         }
 
         if (book instanceof TextBook) {
@@ -316,10 +284,10 @@ public class Main {
 
             return "TEXTBOOK|" + common + "|"
                     + encode(textBook.getSubject()) + "|"
-                    + textBook.getGradeLevel();
+                    + textBook.getGradeLevel() + "|" + quantity;
         }
 
-        return "BOOK|" + common;
+        return "BOOK|" + common + "|" + quantity;
     }
 
     private static String encode(String value) {
@@ -333,7 +301,7 @@ public class Main {
                 StandardCharsets.UTF_8);
     }
 
-    private static void createBook(Scanner scanner, ArrayList<Book> books) {
+    private static void createBook(Scanner scanner, Library library) {
 
         System.out.println("\n--- СТВОРЕННЯ ОБ'ЄКТА ---");
         System.out.println("1. Звичайна книга");
@@ -367,8 +335,10 @@ public class Main {
         BookCategory category = readCategory(scanner);
 
         try {
+            Book book;
+
             if (choice.equals("1")) {
-                books.add(new Book(title, author, year, price, category));
+                book = new Book(title, author, year, price, category);
 
             } else if (choice.equals("2")) {
                 System.out.print("Формат файлу: ");
@@ -376,8 +346,8 @@ public class Main {
 
                 double size = readDouble(scanner, "Розмір файлу (МБ): ");
 
-                books.add(new EBook(title, author, year, price,
-                        category, format, size));
+                book = new EBook(title, author, year, price,
+                        category, format, size);
 
             } else if (choice.equals("3")) {
                 int pages = readInt(scanner, "Кількість сторінок: ");
@@ -385,8 +355,8 @@ public class Main {
                 System.out.print("Тип обкладинки: ");
                 String cover = scanner.nextLine();
 
-                books.add(new PaperBook(title, author, year, price,
-                        category, pages, cover));
+                book = new PaperBook(title, author, year, price,
+                        category, pages, cover);
 
             } else if (choice.equals("4")) {
                 int duration = readInt(scanner, "Тривалість (хвилини): ");
@@ -394,18 +364,22 @@ public class Main {
                 System.out.print("Диктор: ");
                 String narrator = scanner.nextLine();
 
-                books.add(new AudioBook(title, author, year, price,
-                        category, duration, narrator));
+                book = new AudioBook(title, author, year, price,
+                        category, duration, narrator);
 
-            } else if (choice.equals("5")) {
+            } else {
                 System.out.print("Предмет: ");
                 String subject = scanner.nextLine();
 
                 int grade = readInt(scanner, "Клас навчання: ");
 
-                books.add(new TextBook(title, author, year, price,
-                        category, subject, grade));
+                book = new TextBook(title, author, year, price,
+                        category, subject, grade);
             }
+
+            int quantity = readInt(scanner, "Кількість книг: ");
+
+            library.addNewBook(book, quantity);
 
             System.out.println("Книгу успішно додано.");
 

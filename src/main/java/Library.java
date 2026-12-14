@@ -1,0 +1,175 @@
+
+import java.util.ArrayList;
+
+/**
+ * Клас бібліотеки для зберігання книг та їх кількості.
+ */
+public class Library {
+
+    private ArrayList<BookEntry> books;
+
+    /**
+     * Створює бібліотеку.
+     */
+    public Library() {
+        books = new ArrayList<>();
+    }
+
+    /**
+     * Додає книгу або збільшує її кількість.
+     */
+    public void addNewBook(Book bk, int quantity) {
+        if (bk == null || quantity <= 0) {
+            throw new IllegalArgumentException("Некоректні дані книги або кількості.");
+        }
+
+        for (BookEntry entry : books) {
+            if (sameBook(entry.getBook(), bk)) {
+                entry.setQuantity(entry.getQuantity() + quantity);
+                return;
+            }
+        }
+
+        books.add(new BookEntry(bk, quantity));
+    }
+
+    /**
+     * Порівнює дві книги.
+     */
+    private boolean sameBook(Book first, Book second) {
+        if (!first.equals(second)) {
+            return false;
+        }
+
+        if (first.getClass() != second.getClass()) {
+            return false;
+        }
+
+        if (first instanceof EBook) {
+            EBook a = (EBook) first;
+            EBook b = (EBook) second;
+
+            return a.getFileFormat().equals(b.getFileFormat())
+                    && a.getFileSizeMb() == b.getFileSizeMb();
+        }
+
+        if (first instanceof PaperBook) {
+            PaperBook a = (PaperBook) first;
+            PaperBook b = (PaperBook) second;
+
+            return a.getPages() == b.getPages()
+                    && a.getCoverType().equals(b.getCoverType());
+        }
+
+        if (first instanceof AudioBook) {
+            AudioBook a = (AudioBook) first;
+            AudioBook b = (AudioBook) second;
+
+            return a.getDurationMinutes() == b.getDurationMinutes()
+                    && a.getNarrator().equals(b.getNarrator());
+        }
+
+        if (first instanceof TextBook) {
+            TextBook a = (TextBook) first;
+            TextBook b = (TextBook) second;
+
+            return a.getSubject().equals(b.getSubject())
+                    && a.getGradeLevel() == b.getGradeLevel();
+        }
+
+        return true;
+    }
+
+    /**
+     * Пошук книги за назвою.
+     */
+    public ArrayList<BookEntry> searchByTitle(String title) {
+        ArrayList<BookEntry> result = new ArrayList<>();
+
+        for (BookEntry entry : books) {
+            if (entry.getBook().getTitle().equalsIgnoreCase(title)) {
+                result.add(entry);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Пошук книги за автором.
+     */
+    public ArrayList<BookEntry> searchByAuthor(String author) {
+        ArrayList<BookEntry> result = new ArrayList<>();
+
+        for (BookEntry entry : books) {
+            if (entry.getBook().getAuthor().equalsIgnoreCase(author)) {
+                result.add(entry);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Пошук книги за категорією.
+     */
+    public ArrayList<BookEntry> searchByCategory(BookCategory category) {
+        ArrayList<BookEntry> result = new ArrayList<>();
+
+        for (BookEntry entry : books) {
+            if (entry.getBook().getCategory() == category) {
+                result.add(entry);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Пошук книги за роком видання.
+     */
+    public ArrayList<BookEntry> searchByYear(int year) {
+        ArrayList<BookEntry> result = new ArrayList<>();
+
+        for (BookEntry entry : books) {
+            if (entry.getBook().getYear() == year) {
+                result.add(entry);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Повертає список книг бібліотеки.
+     */
+    public ArrayList<BookEntry> getBooks() {
+        return books;
+    }
+
+    /**
+     * Клас для зберігання книги та її кількості.
+     */
+    public static class BookEntry {
+
+        private Book book;
+        private int quantity;
+
+        public BookEntry(Book book, int quantity) {
+            this.book = book;
+            this.quantity = quantity;
+        }
+
+        public Book getBook() {
+            return book;
+        }
+
+        public int getQuantity() {
+            return quantity;
+        }
+
+        public void setQuantity(int quantity) {
+            this.quantity = quantity;
+        }
+    }
+}
