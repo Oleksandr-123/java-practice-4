@@ -2,9 +2,9 @@
 import java.util.Objects;
 
 /**
- * Базовий клас книги.
+ * Абстрактний базовий клас книги.
  */
-public class Book {
+public abstract class Book implements Comparable<Book> {
 
     private String title;
     private String author;
@@ -101,6 +101,20 @@ public class Book {
             throw new IllegalArgumentException("Категорія не може бути порожньою.");
         }
         this.category = category;
+    }
+
+    /**
+     * Порівнює книги за назвою.
+     */
+    @Override
+    public int compareTo(Book other) {
+        int result = title.compareToIgnoreCase(other.title);
+
+        if (result == 0) {
+            result = title.compareTo(other.title);
+        }
+
+        return result;
     }
 
     /** Повертає текстове представлення книги. */

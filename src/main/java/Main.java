@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.Scanner;
 
 public class Main {
@@ -26,7 +27,8 @@ public class Main {
             System.out.println("1. Пошук об'єкта");
             System.out.println("2. Створити новий об'єкт");
             System.out.println("3. Показати всі об'єкти");
-            System.out.println("4. Вийти");
+            System.out.println("4. Вивести відсортовану інформацію про всі книги");
+            System.out.println("5. Вийти");
             System.out.print("Ваш вибір: ");
 
             String choice = scanner.nextLine();
@@ -38,6 +40,8 @@ public class Main {
             } else if (choice.equals("3")) {
                 showAllBooks(library);
             } else if (choice.equals("4")) {
+                showSortedBooks(library);
+            } else if (choice.equals("5")) {
                 saveBooks(library);
                 break;
             } else {
@@ -112,6 +116,30 @@ public class Main {
             System.out.println("Список книг порожній.");
             return;
         }
+
+        for (Library.BookEntry entry : books) {
+            System.out.println(entry.getBook());
+            System.out.println("Кількість: " + entry.getQuantity());
+        }
+    }
+
+    /**
+     * Виводить усі книги у відсортованому порядку.
+     */
+    private static void showSortedBooks(Library library) {
+
+        ArrayList<Library.BookEntry> books =
+                new ArrayList<>(library.getBooks());
+
+        if (books.isEmpty()) {
+            System.out.println("Список книг порожній.");
+            return;
+        }
+
+        Collections.sort(books, (first, second) ->
+                first.getBook().compareTo(second.getBook()));
+
+        System.out.println("\n--- ВІДСОРТОВАНИЙ СПИСОК КНИГ ---");
 
         for (Library.BookEntry entry : books) {
             System.out.println(entry.getBook());
@@ -194,7 +222,7 @@ public class Main {
         BookCategory category = BookCategory.valueOf(parts[5]);
 
         if (type.equals("BOOK") && dataLength == 6) {
-            return new Book(title, author, year, price, category);
+            return new StandardBook(title, author, year, price, category);
         }
 
         if (dataLength != 8) {
@@ -338,7 +366,7 @@ public class Main {
             Book book;
 
             if (choice.equals("1")) {
-                book = new Book(title, author, year, price, category);
+                book = new StandardBook(title, author, year, price, category);
 
             } else if (choice.equals("2")) {
                 System.out.print("Формат файлу: ");
