@@ -152,49 +152,27 @@ public class Main {
             if (choice.equals("1")) {
 
                 Comparator<Library.BookEntry> comparator =
-                        new Comparator<Library.BookEntry>() {
-                    @Override
-                    public int compare(
-                            Library.BookEntry first,
-                            Library.BookEntry second) {
-
-                        return first.getBook().getTitle().compareToIgnoreCase(
-                                second.getBook().getTitle());
-                    }
-                };
+                        (first, second) ->
+                                first.getBook().getTitle().compareToIgnoreCase(
+                                        second.getBook().getTitle());
 
                 Collections.sort(books, comparator);
 
             } else if (choice.equals("2")) {
 
                 Comparator<Library.BookEntry> comparator =
-                        new Comparator<Library.BookEntry>() {
-                    @Override
-                    public int compare(
-                            Library.BookEntry first,
-                            Library.BookEntry second) {
-
-                        return first.getBook().getAuthor().compareToIgnoreCase(
-                                second.getBook().getAuthor());
-                    }
-                };
+                        (first, second) ->
+                                first.getBook().getAuthor().compareToIgnoreCase(
+                                        second.getBook().getAuthor());
 
                 Collections.sort(books, comparator);
 
             } else if (choice.equals("3")) {
 
                 Comparator<Library.BookEntry> comparator =
-                        new Comparator<Library.BookEntry>() {
-                    @Override
-                    public int compare(
-                            Library.BookEntry first,
-                            Library.BookEntry second) {
-
-                        return Integer.compare(
+                        (first, second) -> Integer.compare(
                                 second.getBook().getYear(),
                                 first.getBook().getYear());
-                    }
-                };
 
                 Collections.sort(books, comparator);
 
@@ -211,7 +189,6 @@ public class Main {
             }
         }
     }
-
     private static void loadBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
@@ -516,3 +493,4 @@ public class Main {
         }
     }
 }
+
