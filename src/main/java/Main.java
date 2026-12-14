@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Scanner;
 
 public class Main {
@@ -40,7 +41,7 @@ public class Main {
             } else if (choice.equals("3")) {
                 showAllBooks(library);
             } else if (choice.equals("4")) {
-                showSortedBooks(library);
+                showSortedBooks(scanner, library);
             } else if (choice.equals("5")) {
                 saveBooks(library);
                 break;
@@ -123,27 +124,91 @@ public class Main {
         }
     }
 
-    /**
-     * Виводить усі книги у відсортованому порядку.
-     */
-    private static void showSortedBooks(Library library) {
+    private static void showSortedBooks(
+            Scanner scanner, Library library) {
 
-        ArrayList<Library.BookEntry> books =
-                new ArrayList<>(library.getBooks());
+        while (true) {
+            System.out.println("\nОберіть критерій сортування:");
+            System.out.println("1. Сортувати за назвою книги");
+            System.out.println("2. Сортувати за автором");
+            System.out.println("3. Сортувати за роком видання (від нових до старих)");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Ваш вибір: ");
 
-        if (books.isEmpty()) {
-            System.out.println("Список книг порожній.");
-            return;
-        }
+            String choice = scanner.nextLine();
 
-        Collections.sort(books, (first, second) ->
-                first.getBook().compareTo(second.getBook()));
+            if (choice.equals("0")) {
+                return;
+            }
 
-        System.out.println("\n--- ВІДСОРТОВАНИЙ СПИСОК КНИГ ---");
+            ArrayList<Library.BookEntry> books =
+                    new ArrayList<Library.BookEntry>(library.getBooks());
 
-        for (Library.BookEntry entry : books) {
-            System.out.println(entry.getBook());
-            System.out.println("Кількість: " + entry.getQuantity());
+            if (books.isEmpty()) {
+                System.out.println("Список книг порожній.");
+                return;
+            }
+
+            if (choice.equals("1")) {
+
+                Comparator<Library.BookEntry> comparator =
+                        new Comparator<Library.BookEntry>() {
+                    @Override
+                    public int compare(
+                            Library.BookEntry first,
+                            Library.BookEntry second) {
+
+                        return first.getBook().getTitle().compareToIgnoreCase(
+                                second.getBook().getTitle());
+                    }
+                };
+
+                Collections.sort(books, comparator);
+
+            } else if (choice.equals("2")) {
+
+                Comparator<Library.BookEntry> comparator =
+                        new Comparator<Library.BookEntry>() {
+                    @Override
+                    public int compare(
+                            Library.BookEntry first,
+                            Library.BookEntry second) {
+
+                        return first.getBook().getAuthor().compareToIgnoreCase(
+                                second.getBook().getAuthor());
+                    }
+                };
+
+                Collections.sort(books, comparator);
+
+            } else if (choice.equals("3")) {
+
+                Comparator<Library.BookEntry> comparator =
+                        new Comparator<Library.BookEntry>() {
+                    @Override
+                    public int compare(
+                            Library.BookEntry first,
+                            Library.BookEntry second) {
+
+                        return Integer.compare(
+                                second.getBook().getYear(),
+                                first.getBook().getYear());
+                    }
+                };
+
+                Collections.sort(books, comparator);
+
+            } else {
+                System.out.println("Некоректний пункт меню.");
+                continue;
+            }
+
+            System.out.println("\n--- ВІДСОРТОВАНИЙ СПИСОК КНИГ ---");
+
+            for (Library.BookEntry entry : books) {
+                System.out.println(entry.getBook());
+                System.out.println("Кількість: " + entry.getQuantity());
+            }
         }
     }
 
