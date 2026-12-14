@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Scanner;
@@ -13,8 +14,22 @@ import java.util.Scanner;
 public class Main {
 
     private static final String FILE_NAME = "input.txt";
+    private static DatabaseManager databaseManager;
 
     public static void main(String[] args) {
+
+        if (args.length == 0) {
+            System.out.println("Вкажіть шлях до файлу налаштувань.");
+            return;
+        }
+
+        try {
+            databaseManager = new DatabaseManager(args[0]);
+        } catch (IOException e) {
+            System.out.println("Помилка завантаження налаштувань: "
+                    + e.getMessage());
+            return;
+        }
 
         Scanner scanner = new Scanner(System.in);
         Library library = new Library();
@@ -380,6 +395,14 @@ public class Main {
             int quantity = readInt(scanner, "Кількість книг: ");
 
             library.addNewBook(book, quantity);
+
+            try {
+                databaseManager.insertBook(book, quantity);
+                System.out.println("Книгу успішно додано до бази даних.");
+            } catch (SQLException e) {
+                System.out.println("Помилка збереження у базі даних: "
+                        + e.getMessage());
+            }
 
             System.out.println("Книгу успішно додано.");
 
