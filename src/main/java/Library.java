@@ -1,5 +1,6 @@
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 /**
  * Клас бібліотеки для зберігання книг та їх кількості.
@@ -78,6 +79,23 @@ public class Library {
         }
 
         return true;
+    }
+
+    /**
+     * Пошук книги за UUID.
+     */
+    public BookEntry searchByUuid(UUID uuid) {
+        if (uuid == null) {
+            return null;
+        }
+
+        for (BookEntry entry : books) {
+            if (entry.getBook().getUuid().equals(uuid)) {
+                return entry;
+            }
+        }
+
+        return null;
     }
 
     /**

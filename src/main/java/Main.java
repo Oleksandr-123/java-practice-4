@@ -11,6 +11,7 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Scanner;
+import java.util.UUID;
 
 public class Main {
 
@@ -54,46 +55,66 @@ public class Main {
         System.out.println("Програму завершено.");
     }
 
-    private static void searchMenu(Scanner scanner, Library library) {
+  
+private static void searchMenu(Scanner scanner, Library library) {
 
-        while (true) {
-            System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
-            System.out.println("1. Пошук за назвою");
-            System.out.println("2. Пошук за автором");
-            System.out.println("3. Пошук за категорією");
-            System.out.println("4. Пошук за роком видання");
-            System.out.println("0. Повернутися до головного меню");
-            System.out.print("Ваш вибір: ");
+    while (true) {
+        System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
+        System.out.println("1. Пошук за назвою");
+        System.out.println("2. Пошук за автором");
+        System.out.println("3. Пошук за категорією");
+        System.out.println("4. Пошук за роком видання");
+        System.out.println("5. Пошук за UUID");
+        System.out.println("0. Повернутися до головного меню");
+        System.out.print("Ваш вибір: ");
 
-            String choice = scanner.nextLine();
+        String choice = scanner.nextLine();
 
-            if (choice.equals("1")) {
-                System.out.print("Введіть назву книги: ");
-                String title = scanner.nextLine();
-                showSearchResults(library.searchByTitle(title));
+        if (choice.equals("1")) {
+            System.out.print("Введіть назву книги: ");
+            String title = scanner.nextLine();
+            showSearchResults(library.searchByTitle(title));
 
-            } else if (choice.equals("2")) {
-                System.out.print("Введіть автора: ");
-                String author = scanner.nextLine();
-                showSearchResults(library.searchByAuthor(author));
+        } else if (choice.equals("2")) {
+            System.out.print("Введіть автора: ");
+            String author = scanner.nextLine();
+            showSearchResults(library.searchByAuthor(author));
 
-            } else if (choice.equals("3")) {
-                BookCategory category = readCategory(scanner);
-                showSearchResults(library.searchByCategory(category));
+        } else if (choice.equals("3")) {
+            BookCategory category = readCategory(scanner);
+            showSearchResults(library.searchByCategory(category));
 
-            } else if (choice.equals("4")) {
-                int year = readInt(scanner, "Введіть рік видання: ");
-                showSearchResults(library.searchByYear(year));
+        } else if (choice.equals("4")) {
+            int year = readInt(scanner, "Введіть рік видання: ");
+            showSearchResults(library.searchByYear(year));
 
-            } else if (choice.equals("0")) {
-                return;
-            } else {
-                System.out.println("Некоректний пункт меню.");
+        } else if (choice.equals("5")) {
+            System.out.print("Введіть UUID книги: ");
+            String uuidText = scanner.nextLine();
+
+            try {
+                UUID uuid = UUID.fromString(uuidText.trim());
+                Library.BookEntry entry = library.searchByUuid(uuid);
+
+                if (entry == null) {
+                    System.out.println("Книгу не знайдено.");
+                } else {
+                    System.out.println("\nЗнайдену книгу:");
+                    System.out.println(entry.getBook());
+                    System.out.println("Кількість: " + entry.getQuantity());
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println("Некоректний формат UUID.");
             }
+
+        } else if (choice.equals("0")) {
+            return;
+        } else {
+            System.out.println("Некоректний пункт меню.");
         }
     }
-
-    private static void showSearchResults(
+}
+private static void showSearchResults(
             ArrayList<Library.BookEntry> results) {
 
         if (results.isEmpty()) {
@@ -189,6 +210,7 @@ public class Main {
             }
         }
     }
+
     private static void loadBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
@@ -200,37 +222,40 @@ public class Main {
                 return;
             }
 
-            BufferedReader reader = Files.newBufferedReader(
-                    path, StandardCharsets.UTF_8);
+            try (BufferedReader reader = Files.newBufferedReader(
+                    path, StandardCharsets.UTF_8)) {
 
-            String line;
-            int lineNumber = 0;
+                String line;
+                int lineNumber = 0;
 
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
+                while ((line = reader.readLine()) != null) {
+                    lineNumber++;
 
-                if (line.trim().isEmpty()) {
-                    continue;
-                }
-
-                try {
-                    String[] parts = line.split("\\|", -1);
-                    int quantity = 1;
-
-                    if (parts.length == 7 || parts.length == 9) {
-                        quantity = Integer.parseInt(parts[parts.length - 1]);
+                    if (line.trim().isEmpty()) {
+                        continue;
                     }
 
-                    Book book = parseBook(line);
-                    library.addNewBook(book, quantity);
+                    try {
+                        String[] parts = line.split("\\|", -1);
+                        int quantity = 1;
 
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Помилка у рядку " + lineNumber
-                            + ". Запис пропущено.");
+                        if (parts.length == 8 || parts.length == 10) {
+                            quantity = Integer.parseInt(
+                                    parts[parts.length - 2]);
+                        } else if (parts.length == 7 || parts.length == 9) {
+                            quantity = Integer.parseInt(
+                                    parts[parts.length - 1]);
+                        }
+
+                        Book book = parseBook(line);
+                        library.addNewBook(book, quantity);
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Помилка у рядку " + lineNumber
+                                + ". Запис пропущено.");
+                    }
                 }
             }
-
-            reader.close();
 
             System.out.println("Завантажено записів: "
                     + library.getBooks().size());
@@ -244,11 +269,15 @@ public class Main {
 
         String[] parts = line.split("\\|", -1);
 
-        boolean hasQuantity = parts.length == 7 || parts.length == 9;
+        boolean hasUuid = parts.length == 8 || parts.length == 10;
+        boolean hasQuantity = hasUuid
+                || parts.length == 7 || parts.length == 9;
 
         int dataLength = parts.length;
 
-        if (hasQuantity) {
+        if (hasUuid) {
+            dataLength -= 2;
+        } else if (hasQuantity) {
             dataLength--;
         }
 
@@ -263,52 +292,56 @@ public class Main {
         double price = Double.parseDouble(parts[4]);
         BookCategory category = BookCategory.valueOf(parts[5]);
 
+        UUID uuid = null;
+
+        if (hasUuid) {
+            uuid = UUID.fromString(parts[parts.length - 1]);
+        }
+
+        Book book;
+
         if (type.equals("BOOK") && dataLength == 6) {
-            return new StandardBook(title, author, year, price, category);
-        }
+            book = new StandardBook(title, author, year, price, category);
 
-        if (dataLength != 8) {
-            throw new IllegalArgumentException("Некоректна кількість полів.");
-        }
-
-        if (type.equals("EBOOK")) {
-            return new EBook(title, author, year, price, category,
+        } else if (dataLength == 8 && type.equals("EBOOK")) {
+            book = new EBook(title, author, year, price, category,
                     decode(parts[6]), Double.parseDouble(parts[7]));
-        }
 
-        if (type.equals("PAPERBOOK")) {
-            return new PaperBook(title, author, year, price, category,
+        } else if (dataLength == 8 && type.equals("PAPERBOOK")) {
+            book = new PaperBook(title, author, year, price, category,
                     Integer.parseInt(parts[6]), decode(parts[7]));
-        }
 
-        if (type.equals("AUDIOBOOK")) {
-            return new AudioBook(title, author, year, price, category,
+        } else if (dataLength == 8 && type.equals("AUDIOBOOK")) {
+            book = new AudioBook(title, author, year, price, category,
                     Integer.parseInt(parts[6]), decode(parts[7]));
-        }
 
-        if (type.equals("TEXTBOOK")) {
-            return new TextBook(title, author, year, price, category,
+        } else if (dataLength == 8 && type.equals("TEXTBOOK")) {
+            book = new TextBook(title, author, year, price, category,
                     decode(parts[6]), Integer.parseInt(parts[7]));
+
+        } else {
+            throw new IllegalArgumentException("Невідомий тип книги.");
         }
 
-        throw new IllegalArgumentException("Невідомий тип книги.");
+        if (uuid != null) {
+            book.setUuid(uuid);
+        }
+
+        return book;
     }
 
     private static void saveBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
 
-        try {
-            BufferedWriter writer = Files.newBufferedWriter(
-                    path, StandardCharsets.UTF_8);
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                path, StandardCharsets.UTF_8)) {
 
             for (Library.BookEntry entry : library.getBooks()) {
                 writer.write(serializeBook(
                         entry.getBook(), entry.getQuantity()));
                 writer.newLine();
             }
-
-            writer.close();
 
             System.out.println("Книги збережено у файл.");
 
@@ -325,39 +358,41 @@ public class Main {
                 + book.getPrice() + "|"
                 + book.getCategory();
 
+        String result;
+
         if (book instanceof EBook) {
             EBook ebook = (EBook) book;
 
-            return "EBOOK|" + common + "|"
+            result = "EBOOK|" + common + "|"
                     + encode(ebook.getFileFormat()) + "|"
-                    + ebook.getFileSizeMb() + "|" + quantity;
-        }
+                    + ebook.getFileSizeMb();
 
-        if (book instanceof PaperBook) {
+        } else if (book instanceof PaperBook) {
             PaperBook paperBook = (PaperBook) book;
 
-            return "PAPERBOOK|" + common + "|"
+            result = "PAPERBOOK|" + common + "|"
                     + paperBook.getPages() + "|"
-                    + encode(paperBook.getCoverType()) + "|" + quantity;
-        }
+                    + encode(paperBook.getCoverType());
 
-        if (book instanceof AudioBook) {
+        } else if (book instanceof AudioBook) {
             AudioBook audioBook = (AudioBook) book;
 
-            return "AUDIOBOOK|" + common + "|"
+            result = "AUDIOBOOK|" + common + "|"
                     + audioBook.getDurationMinutes() + "|"
-                    + encode(audioBook.getNarrator()) + "|" + quantity;
-        }
+                    + encode(audioBook.getNarrator());
 
-        if (book instanceof TextBook) {
+        } else if (book instanceof TextBook) {
             TextBook textBook = (TextBook) book;
 
-            return "TEXTBOOK|" + common + "|"
+            result = "TEXTBOOK|" + common + "|"
                     + encode(textBook.getSubject()) + "|"
-                    + textBook.getGradeLevel() + "|" + quantity;
+                    + textBook.getGradeLevel();
+
+        } else {
+            result = "BOOK|" + common;
         }
 
-        return "BOOK|" + common + "|" + quantity;
+        return result + "|" + quantity + "|" + book.getUuid();
     }
 
     private static String encode(String value) {
@@ -493,4 +528,3 @@ public class Main {
         }
     }
 }
-
