@@ -21,7 +21,7 @@ public class Library {
      */
     public void addNewBook(Book bk, int quantity) {
         if (bk == null || quantity <= 0) {
-            throw new IllegalArgumentException("Некоректні дані книги або кількості.");
+            throw new InvalidFieldValueException("Некоректні дані книги або кількості.");
         }
 
         for (BookEntry entry : books) {
@@ -102,14 +102,18 @@ public class Library {
      * Модифікує книгу в бібліотеці.
      */
     public boolean update(Book existingObject, Book newObject) {
-        if (existingObject == null || newObject == null) {
-            return false;
+        if (newObject == null) {
+            throw new InvalidFieldValueException("Нова книга не може бути null.");
+        }
+
+        if (existingObject == null || existingObject.getUuid() == null) {
+            throw new ObjectNotFoundException("Книгу для оновлення не знайдено.");
         }
 
         UUID uuid = existingObject.getUuid();
 
-        if (uuid == null || existingObject.getClass() != newObject.getClass()) {
-            return false;
+        if (existingObject.getClass() != newObject.getClass()) {
+            throw new InvalidFieldValueException("Тип нової книги не відповідає типу існуючої.");
         }
 
         for (BookEntry entry : books) {
@@ -120,7 +124,7 @@ public class Library {
             }
         }
 
-        return false;
+        throw new ObjectNotFoundException("Книгу для оновлення не знайдено.");
     }
 
     /**
@@ -128,7 +132,7 @@ public class Library {
      */
     public boolean delete(Book existingObject) {
         if (existingObject == null || existingObject.getUuid() == null) {
-            return false;
+            throw new ObjectNotFoundException("Книгу для видалення не знайдено.");
         }
 
         UUID uuid = existingObject.getUuid();
@@ -140,7 +144,7 @@ public class Library {
             }
         }
 
-        return false;
+        throw new ObjectNotFoundException("Книгу для видалення не знайдено.");
     }
 
     /**
@@ -219,6 +223,10 @@ public class Library {
         private int quantity;
 
         public BookEntry(Book book, int quantity) {
+            if (book == null || quantity <= 0) {
+                throw new InvalidFieldValueException("Некоректні дані книги або кількості.");
+            }
+
             this.book = book;
             this.quantity = quantity;
         }
@@ -232,6 +240,10 @@ public class Library {
         }
 
         public void setQuantity(int quantity) {
+            if (quantity <= 0) {
+                throw new InvalidFieldValueException("Кількість книг повинна бути більшою за нуль.");
+            }
+
             this.quantity = quantity;
         }
     }

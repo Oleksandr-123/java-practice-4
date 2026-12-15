@@ -338,14 +338,15 @@ private static void deleteBook(Scanner scanner, Library library) {
         return;
     }
 
-    boolean result = library.delete(book);
-
-    if (result) {
+    try {
+        library.delete(book);
         System.out.println("Книгу успішно видалено.");
-    } else {
-        System.out.println("Книгу не знайдено.");
+
+    } catch (ObjectNotFoundException e) {
+        System.out.println("Помилка: " + e.getMessage());
     }
 }
+
 
 
     /**
@@ -709,8 +710,8 @@ private static void deleteBook(Scanner scanner, Library library) {
 
             System.out.println("Книгу успішно додано.");
 
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
+ } catch (InvalidFieldValueException e) {
+    System.out.println("Некоректні дані: " + e.getMessage());
         }
     }
 
