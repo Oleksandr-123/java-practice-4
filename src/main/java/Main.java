@@ -28,9 +28,11 @@ public class Main {
             System.out.println("\n--- ГОЛОВНЕ МЕНЮ ---");
             System.out.println("1. Пошук об'єкта");
             System.out.println("2. Створити новий об'єкт");
-            System.out.println("3. Показати всі об'єкти");
-            System.out.println("4. Вивести відсортовану інформацію про всі книги");
-            System.out.println("5. Вийти");
+            System.out.println("3. Модифікувати об'єкт");
+            System.out.println("4. Видалити об'єкт");
+            System.out.println("5. Показати всі об'єкти");
+            System.out.println("6. Вивести відсортовану інформацію про всі книги");
+            System.out.println("7. Вийти");
             System.out.print("Ваш вибір: ");
 
             String choice = scanner.nextLine();
@@ -40,10 +42,14 @@ public class Main {
             } else if (choice.equals("2")) {
                 createBook(scanner, library);
             } else if (choice.equals("3")) {
-                showAllBooks(library);
+                updateBook(scanner, library);
             } else if (choice.equals("4")) {
-                showSortedBooks(scanner, library);
+                deleteBook(scanner, library);
             } else if (choice.equals("5")) {
+                showAllBooks(library);
+            } else if (choice.equals("6")) {
+                showSortedBooks(scanner, library);
+            } else if (choice.equals("7")) {
                 saveBooks(library);
                 break;
             } else {
@@ -55,66 +61,72 @@ public class Main {
         System.out.println("Програму завершено.");
     }
 
-  
-private static void searchMenu(Scanner scanner, Library library) {
+    /**
+     * Меню пошуку книг.
+     */
+    private static void searchMenu(Scanner scanner, Library library) {
 
-    while (true) {
-        System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
-        System.out.println("1. Пошук за назвою");
-        System.out.println("2. Пошук за автором");
-        System.out.println("3. Пошук за категорією");
-        System.out.println("4. Пошук за роком видання");
-        System.out.println("5. Пошук за UUID");
-        System.out.println("0. Повернутися до головного меню");
-        System.out.print("Ваш вибір: ");
+        while (true) {
+            System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
+            System.out.println("1. Пошук за назвою");
+            System.out.println("2. Пошук за автором");
+            System.out.println("3. Пошук за категорією");
+            System.out.println("4. Пошук за роком видання");
+            System.out.println("5. Пошук за UUID");
+            System.out.println("0. Повернутися до головного меню");
+            System.out.print("Ваш вибір: ");
 
-        String choice = scanner.nextLine();
+            String choice = scanner.nextLine();
 
-        if (choice.equals("1")) {
-            System.out.print("Введіть назву книги: ");
-            String title = scanner.nextLine();
-            showSearchResults(library.searchByTitle(title));
+            if (choice.equals("1")) {
+                System.out.print("Введіть назву книги: ");
+                String title = scanner.nextLine();
+                showSearchResults(library.searchByTitle(title));
 
-        } else if (choice.equals("2")) {
-            System.out.print("Введіть автора: ");
-            String author = scanner.nextLine();
-            showSearchResults(library.searchByAuthor(author));
+            } else if (choice.equals("2")) {
+                System.out.print("Введіть автора: ");
+                String author = scanner.nextLine();
+                showSearchResults(library.searchByAuthor(author));
 
-        } else if (choice.equals("3")) {
-            BookCategory category = readCategory(scanner);
-            showSearchResults(library.searchByCategory(category));
+            } else if (choice.equals("3")) {
+                BookCategory category = readCategory(scanner);
+                showSearchResults(library.searchByCategory(category));
 
-        } else if (choice.equals("4")) {
-            int year = readInt(scanner, "Введіть рік видання: ");
-            showSearchResults(library.searchByYear(year));
+            } else if (choice.equals("4")) {
+                int year = readInt(scanner, "Введіть рік видання: ");
+                showSearchResults(library.searchByYear(year));
 
-        } else if (choice.equals("5")) {
-            System.out.print("Введіть UUID книги: ");
-            String uuidText = scanner.nextLine();
+            } else if (choice.equals("5")) {
+                System.out.print("Введіть UUID книги: ");
+                String uuidText = scanner.nextLine();
 
-            try {
-                UUID uuid = UUID.fromString(uuidText.trim());
-                Library.BookEntry entry = library.searchByUuid(uuid);
+                try {
+                    UUID uuid = UUID.fromString(uuidText.trim());
+                    Library.BookEntry entry = library.searchByUuid(uuid);
 
-                if (entry == null) {
-                    System.out.println("Книгу не знайдено.");
-                } else {
-                    System.out.println("\nЗнайдену книгу:");
-                    System.out.println(entry.getBook());
-                    System.out.println("Кількість: " + entry.getQuantity());
+                    if (entry == null) {
+                        System.out.println("Книгу не знайдено.");
+                    } else {
+                        System.out.println("\nЗнайдену книгу:");
+                        System.out.println(entry.getBook());
+                        System.out.println("Кількість: " + entry.getQuantity());
+                    }
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Некоректний формат UUID.");
                 }
-            } catch (IllegalArgumentException e) {
-                System.out.println("Некоректний формат UUID.");
-            }
 
-        } else if (choice.equals("0")) {
-            return;
-        } else {
-            System.out.println("Некоректний пункт меню.");
+            } else if (choice.equals("0")) {
+                return;
+            } else {
+                System.out.println("Некоректний пункт меню.");
+            }
         }
     }
-}
-private static void showSearchResults(
+
+    /**
+     * Виводить результати пошуку.
+     */
+    private static void showSearchResults(
             ArrayList<Library.BookEntry> results) {
 
         if (results.isEmpty()) {
@@ -130,6 +142,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Виводить усі книги.
+     */
     private static void showAllBooks(Library library) {
 
         ArrayList<Library.BookEntry> books = library.getBooks();
@@ -145,6 +160,197 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Вибирає книгу зі списку.
+     */
+    private static Book selectBook(Scanner scanner, Library library) {
+
+        ArrayList<Library.BookEntry> books = library.getBooks();
+
+        if (books.isEmpty()) {
+            System.out.println("Список книг порожній.");
+            return null;
+        }
+
+        System.out.println("\n--- СПИСОК КНИГ ---");
+
+        for (int i = 0; i < books.size(); i++) {
+            System.out.println((i + 1) + ". "
+                    + books.get(i).getBook());
+        }
+
+        int number = readInt(scanner, "Введіть номер книги (0 - скасувати): ");
+
+        if (number == 0) {
+            return null;
+        }
+
+        if (number < 1 || number > books.size()) {
+            System.out.println("Некоректний номер книги.");
+            return null;
+        }
+
+        return books.get(number - 1).getBook();
+    }
+
+    /**
+     * Модифікує вибрану книгу.
+     */
+    private static void updateBook(Scanner scanner, Library library) {
+
+        System.out.println("\n--- МОДИФІКАЦІЯ КНИГИ ---");
+
+        Book existingBook = selectBook(scanner, library);
+
+        if (existingBook == null) {
+            return;
+        }
+
+        System.out.println("\nОберіть поле для зміни:");
+        System.out.println("1. Назва");
+        System.out.println("2. Автор");
+        System.out.println("3. Рік видання");
+        System.out.println("4. Ціна");
+        System.out.println("5. Категорія");
+        System.out.println("0. Скасувати");
+        System.out.print("Ваш вибір: ");
+
+        String choice = scanner.nextLine();
+
+        if (choice.equals("0")) {
+            return;
+        }
+
+        try {
+            Book newBook = createUpdatedBook(
+                    scanner, existingBook, choice);
+
+            if (newBook == null) {
+                System.out.println("Некоректний пункт меню.");
+                return;
+            }
+
+            boolean result = library.update(existingBook, newBook);
+
+            if (result) {
+                System.out.println("Книгу успішно модифіковано.");
+            } else {
+                System.out.println("Не вдалося знайти книгу для модифікації.");
+            }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Створює книгу з оновленим значенням поля.
+     */
+    private static Book createUpdatedBook(
+            Scanner scanner, Book oldBook, String choice) {
+
+        String title = oldBook.getTitle();
+        String author = oldBook.getAuthor();
+        int year = oldBook.getYear();
+        double price = oldBook.getPrice();
+        BookCategory category = oldBook.getCategory();
+
+        if (choice.equals("1")) {
+            System.out.print("Нова назва: ");
+            title = scanner.nextLine();
+
+        } else if (choice.equals("2")) {
+            System.out.print("Новий автор: ");
+            author = scanner.nextLine();
+
+        } else if (choice.equals("3")) {
+            year = readInt(scanner, "Новий рік видання: ");
+
+        } else if (choice.equals("4")) {
+            price = readDouble(scanner, "Нова ціна: ");
+
+        } else if (choice.equals("5")) {
+            category = readCategory(scanner);
+
+        } else {
+            return null;
+        }
+
+        Book newBook;
+
+        if (oldBook instanceof EBook) {
+            EBook book = (EBook) oldBook;
+
+            newBook = new EBook(
+                    title, author, year, price, category,
+                    book.getFileFormat(), book.getFileSizeMb());
+
+        } else if (oldBook instanceof PaperBook) {
+            PaperBook book = (PaperBook) oldBook;
+
+            newBook = new PaperBook(
+                    title, author, year, price, category,
+                    book.getPages(), book.getCoverType());
+
+        } else if (oldBook instanceof AudioBook) {
+            AudioBook book = (AudioBook) oldBook;
+
+            newBook = new AudioBook(
+                    title, author, year, price, category,
+                    book.getDurationMinutes(), book.getNarrator());
+
+        } else if (oldBook instanceof TextBook) {
+            TextBook book = (TextBook) oldBook;
+
+            newBook = new TextBook(
+                    title, author, year, price, category,
+                    book.getSubject(), book.getGradeLevel());
+
+        } else {
+            newBook = new StandardBook(
+                    title, author, year, price, category);
+        }
+
+        newBook.setUuid(oldBook.getUuid());
+
+        return newBook;
+    }
+
+
+/**
+ * Видаляє вибрану книгу.
+ */
+private static void deleteBook(Scanner scanner, Library library) {
+
+    System.out.println("\n--- ВИДАЛЕННЯ КНИГИ ---");
+
+    Book book = selectBook(scanner, library);
+
+    if (book == null) {
+        return;
+    }
+
+    System.out.print("Підтвердити видалення? (1 - так, 0 - ні): ");
+    String answer = scanner.nextLine().trim();
+
+    if (!answer.equals("1")) {
+        System.out.println("Видалення скасовано.");
+        return;
+    }
+
+    boolean result = library.delete(book);
+
+    if (result) {
+        System.out.println("Книгу успішно видалено.");
+    } else {
+        System.out.println("Книгу не знайдено.");
+    }
+}
+
+
+    /**
+     * Виводить відсортовані книги.
+     */
     private static void showSortedBooks(
             Scanner scanner, Library library) {
 
@@ -211,6 +417,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Завантажує книги з файлу.
+     */
     private static void loadBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
@@ -265,6 +474,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Перетворює рядок файлу на об'єкт книги.
+     */
     private static Book parseBook(String line) {
 
         String[] parts = line.split("\\|", -1);
@@ -330,6 +542,9 @@ private static void showSearchResults(
         return book;
     }
 
+    /**
+     * Зберігає книги у файл.
+     */
     private static void saveBooks(Library library) {
 
         Path path = Paths.get(FILE_NAME);
@@ -350,6 +565,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Перетворює книгу на рядок для файлу.
+     */
     private static String serializeBook(Book book, int quantity) {
 
         String common = encode(book.getTitle()) + "|"
@@ -406,6 +624,9 @@ private static void showSearchResults(
                 StandardCharsets.UTF_8);
     }
 
+    /**
+     * Створює нову книгу.
+     */
     private static void createBook(Scanner scanner, Library library) {
 
         System.out.println("\n--- СТВОРЕННЯ ОБ'ЄКТА ---");
@@ -493,6 +714,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Зчитує ціле число.
+     */
     private static int readInt(Scanner scanner, String message) {
         while (true) {
             System.out.print(message);
@@ -504,6 +728,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Зчитує число з плаваючою крапкою.
+     */
     private static double readDouble(Scanner scanner, String message) {
         while (true) {
             System.out.print(message);
@@ -515,6 +742,9 @@ private static void showSearchResults(
         }
     }
 
+    /**
+     * Зчитує категорію книги.
+     */
     private static BookCategory readCategory(Scanner scanner) {
         while (true) {
             System.out.println("Категорії: FICTION, EDUCATION, SCIENCE, HISTORY, OTHER");

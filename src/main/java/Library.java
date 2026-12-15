@@ -99,6 +99,51 @@ public class Library {
     }
 
     /**
+     * Модифікує книгу в бібліотеці.
+     */
+    public boolean update(Book existingObject, Book newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+
+        UUID uuid = existingObject.getUuid();
+
+        if (uuid == null || existingObject.getClass() != newObject.getClass()) {
+            return false;
+        }
+
+        for (BookEntry entry : books) {
+            if (entry.getBook().getUuid().equals(uuid)) {
+                newObject.setUuid(uuid);
+                entry.book = newObject;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Видаляє книгу з бібліотеки.
+     */
+    public boolean delete(Book existingObject) {
+        if (existingObject == null || existingObject.getUuid() == null) {
+            return false;
+        }
+
+        UUID uuid = existingObject.getUuid();
+
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).getBook().getUuid().equals(uuid)) {
+                books.remove(i);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Пошук книги за назвою.
      */
     public ArrayList<BookEntry> searchByTitle(String title) {
