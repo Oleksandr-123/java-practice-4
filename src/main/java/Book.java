@@ -1,10 +1,13 @@
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Абстрактний базовий клас книги.
  */
-public abstract class Book implements Comparable<Book> {
+public abstract class Book implements Comparable<Book>, Identifiable {
+
+    private UUID uuid = UUID.randomUUID();
 
     private String title;
     private String author;
@@ -24,6 +27,20 @@ public abstract class Book implements Comparable<Book> {
     }
 
     /**
+     * Створює книгу з існуючим UUID.
+     */
+    public Book(String title, String author, int year, double price,
+                BookCategory category, UUID uuid) {
+        this(title, author, year, price, category);
+
+        if (uuid == null) {
+            throw new IllegalArgumentException("UUID не може бути null.");
+        }
+
+        this.uuid = uuid;
+    }
+
+    /**
      * Створює копію книги.
      */
     public Book(Book book) {
@@ -31,12 +48,27 @@ public abstract class Book implements Comparable<Book> {
             throw new IllegalArgumentException("Книга для копіювання не може бути null.");
         }
 
+        this.uuid = book.uuid;
         this.title = book.title;
         this.author = book.author;
         this.year = book.year;
         this.price = book.price;
         this.category = book.category;
     }
+
+    /** Повертає UUID книги. */
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+    /** Відновлює UUID книги під час завантаження. */
+void setUuid(UUID uuid) {
+    if (uuid == null) {
+        throw new IllegalArgumentException("UUID не може бути null.");
+    }
+
+    this.uuid = uuid;
+}
 
     /** Повертає назву книги. */
     public String getTitle() {
@@ -120,7 +152,8 @@ public abstract class Book implements Comparable<Book> {
     /** Повертає текстове представлення книги. */
     @Override
     public String toString() {
-        return "Book{title='" + title + "', author='" + author +
+        return "Book{uuid=" + uuid +
+                ", title='" + title + "', author='" + author +
                 "', year=" + year + ", price=" + price +
                 ", category=" + category + "}";
     }
