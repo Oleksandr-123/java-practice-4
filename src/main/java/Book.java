@@ -34,7 +34,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
         this(title, author, year, price, category);
 
         if (uuid == null) {
-            throw new IllegalArgumentException("UUID не може бути null.");
+            throw new InvalidFieldValueException("UUID не може бути null.");
         }
 
         this.uuid = uuid;
@@ -45,7 +45,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
      */
     public Book(Book book) {
         if (book == null) {
-            throw new IllegalArgumentException("Книга для копіювання не може бути null.");
+            throw new InvalidFieldValueException("Книга для копіювання не може бути null.");
         }
 
         this.uuid = book.uuid;
@@ -61,14 +61,15 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     public UUID getUuid() {
         return uuid;
     }
-    /** Відновлює UUID книги під час завантаження. */
-void setUuid(UUID uuid) {
-    if (uuid == null) {
-        throw new IllegalArgumentException("UUID не може бути null.");
-    }
 
-    this.uuid = uuid;
-}
+    /** Відновлює UUID книги під час завантаження. */
+    void setUuid(UUID uuid) {
+        if (uuid == null) {
+            throw new InvalidFieldValueException("UUID не може бути null.");
+        }
+
+        this.uuid = uuid;
+    }
 
     /** Повертає назву книги. */
     public String getTitle() {
@@ -78,7 +79,7 @@ void setUuid(UUID uuid) {
     /** Встановлює назву книги. */
     public void setTitle(String title) {
         if (title == null || title.trim().isEmpty()) {
-            throw new IllegalArgumentException("Назва книги не може бути порожньою.");
+            throw new InvalidFieldValueException("Назва книги не може бути порожньою.");
         }
         this.title = title;
     }
@@ -91,7 +92,7 @@ void setUuid(UUID uuid) {
     /** Встановлює автора книги. */
     public void setAuthor(String author) {
         if (author == null || author.trim().isEmpty()) {
-            throw new IllegalArgumentException("Автор не може бути порожнім.");
+            throw new InvalidFieldValueException("Автор не може бути порожнім.");
         }
         this.author = author;
     }
@@ -104,7 +105,7 @@ void setUuid(UUID uuid) {
     /** Встановлює рік видання. */
     public void setYear(int year) {
         if (year <= 0 || year > 2026) {
-            throw new IllegalArgumentException("Некоректний рік видання.");
+            throw new InvalidFieldValueException("Некоректний рік видання.");
         }
         this.year = year;
     }
@@ -117,7 +118,7 @@ void setUuid(UUID uuid) {
     /** Встановлює ціну книги. */
     public void setPrice(double price) {
         if (!Double.isFinite(price) || price <= 0) {
-            throw new IllegalArgumentException("Ціна повинна бути більшою за нуль.");
+            throw new InvalidFieldValueException("Ціна повинна бути більшою за нуль.");
         }
         this.price = price;
     }
@@ -130,7 +131,7 @@ void setUuid(UUID uuid) {
     /** Встановлює категорію книги. */
     public void setCategory(BookCategory category) {
         if (category == null) {
-            throw new IllegalArgumentException("Категорія не може бути порожньою.");
+            throw new InvalidFieldValueException("Категорія не може бути порожньою.");
         }
         this.category = category;
     }
